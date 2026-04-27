@@ -8,15 +8,16 @@ document.addEventListener("DOMContentLoaded", function () {
   const cancelFormBtn = document.querySelector("#cancelFormBtn");
   const summaryGrid = document.querySelector("#summaryGrid");
   const detailList = document.querySelector("#detailList");
-  const saveLocalBtn = document.querySelector("#saveLocal");
-  const saveSessionBtn = document.querySelector("#saveSession");
   const themeBtn = document.querySelector("#themeBtn");
-  const localDisplay = document.querySelector("#localDisplay");
-  const sessionDisplay = document.querySelector("#sessionDisplay");
+  const MEMBERS_STORAGE_KEY = "lionMembers";
+  const FORM_DRAFT_STORAGE_KEY = "memberFormDraft";
+  const THEME_STORAGE_KEY = "theme";
 
-  let lionMembers = readInitialMembers();
+  const initialMembers = readInitialMembers();
+  let lionMembers = loadSavedMembers(initialMembers);
 
-  applySavedStorageState();
+  applySavedTheme();
+  restoreFormDraft();
   renderMembers();
 
   toggleFormBtn.addEventListener("click", function () {
@@ -33,6 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     lionMembers.pop();
+    saveMembers();
     renderMembers();
   });
 
@@ -49,32 +51,23 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     lionMembers.push(newMember);
+    saveMembers();
     renderMembers();
     closeAndResetForm();
-  });
-
-  saveLocalBtn.addEventListener("click", function () {
-    const nickname = document.querySelector("#nicknameInput").value.trim();
-
-    localStorage.setItem("nickname", nickname);
-    localDisplay.textContent = nickname || "없음";
-  });
-
-  saveSessionBtn.addEventListener("click", function () {
-    const nickname = document.querySelector("#sessionNicknameInput").value.trim();
-
-    sessionStorage.setItem("nickname", nickname);
-    sessionDisplay.textContent = nickname || "없음";
   });
 
   themeBtn.addEventListener("click", function () {
     page.classList.toggle("dark");
 
     if (page.classList.contains("dark")) {
-      localStorage.setItem("theme", "dark");
+      localStorage.setItem(THEME_STORAGE_KEY, "dark");
     } else {
-      localStorage.setItem("theme", "light");
+      localStorage.setItem(THEME_STORAGE_KEY, "light");
     }
+  });
+
+  memberForm.addEventListener("input", function () {
+    saveFormDraft();
   });
 
   function readInitialMembers() {
@@ -117,6 +110,25 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     return found ? found.replace(label + ":", "").trim() : "";
+  }
+
+  function loadSavedMembers(fallbackMembers) {
+    const savedMembers = localStorage.getItem(MEMBERS_STORAGE_KEY);
+
+    if (!savedMembers) {
+      return fallbackMembers;
+    }
+
+    try {
+      const parsedMembers = JSON.parse(savedMembers);
+      return Array.isArray(parsedMembers) ? parsedMembers : fallbackMembers;
+    } catch (error) {
+      return fallbackMembers;
+    }
+  }
+
+  function saveMembers() {
+    localStorage.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(lionMembers));
   }
 
   function renderMembers() {
@@ -327,7 +339,44 @@ document.addEventListener("DOMContentLoaded", function () {
   function closeAndResetForm() {
     memberForm.reset();
     clearErrors();
+    sessionStorage.removeItem(FORM_DRAFT_STORAGE_KEY);
     formPanel.classList.add("is-hidden");
+  }
+
+  function saveFormDraft() {
+    const formData = new FormData(memberForm);
+    const draft = {};
+
+    formData.forEach(function (value, key) {
+      draft[key] = value;
+    });
+
+    sessionStorage.setItem(FORM_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  }
+
+  function restoreFormDraft() {
+    const savedDraft = sessionStorage.getItem(FORM_DRAFT_STORAGE_KEY);
+
+    if (!savedDraft) {
+      return;
+    }
+
+    try {
+      const draft = JSON.parse(savedDraft);
+
+      Object.keys(draft).forEach(function (key) {
+        const field = memberForm.elements[key];
+        if (field) {
+          field.value = draft[key];
+        }
+      });
+
+      if (Object.values(draft).some(Boolean)) {
+        formPanel.classList.remove("is-hidden");
+      }
+    } catch (error) {
+      sessionStorage.removeItem(FORM_DRAFT_STORAGE_KEY);
+    }
   }
 
   function createGeneratedImage(number) {
@@ -350,14 +399,8 @@ document.addEventListener("DOMContentLoaded", function () {
     return "data:image/svg+xml," + encodeURIComponent(svg);
   }
 
-  function applySavedStorageState() {
-    const savedNickname = localStorage.getItem("nickname");
-    const savedSessionNickname = sessionStorage.getItem("nickname");
-    const savedTheme = localStorage.getItem("theme");
-
-    localDisplay.textContent = savedNickname || "없음";
-    sessionDisplay.textContent = savedSessionNickname || "없음";
-
+  function applySavedTheme() {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
     if (savedTheme === "dark") {
       page.classList.add("dark");
     }

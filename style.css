@@ -123,10 +123,15 @@ textarea {
 
 .form-panel h2,
 .summary-section h2,
-.detail-section h2,
-.storage-section h2 {
+.detail-section h2 {
   margin: 0 0 16px;
   font-size: 22px;
+}
+
+.draft-notice {
+  margin: -6px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .member-form {
@@ -181,8 +186,7 @@ textarea {
 }
 
 .summary-section,
-.detail-section,
-.storage-section {
+.detail-section {
   margin-top: 34px;
 }
 
@@ -312,43 +316,14 @@ textarea {
   color: var(--accent-dark);
 }
 
-.storage-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
-
-.storage-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-  padding: 20px;
-}
-
-.storage-card h3 {
-  margin: 0 0 14px;
-}
-
-.storage-card .button {
-  margin-top: 10px;
-}
-
-.storage-card p {
-  margin: 12px 0 0;
-  color: var(--muted);
-}
-
 @media (min-width: 720px) {
-  .summary-grid,
-  .storage-grid {
+  .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1040px) {
-  .summary-grid,
-  .storage-grid {
+  .summary-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

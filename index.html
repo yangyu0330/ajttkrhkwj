@@ -18,11 +18,13 @@
       <section class="control-panel" aria-label="명단 조작">
         <button id="toggleFormBtn" class="button button-primary" type="button">아기 사자 추가</button>
         <button id="deleteLastBtn" class="button" type="button">마지막 아기 사자 삭제</button>
+        <button id="themeBtn" class="button" type="button">테마 바꾸기</button>
         <strong id="memberCount" class="member-count">총 0명</strong>
       </section>
 
       <section id="formPanel" class="form-panel is-hidden" aria-labelledby="formTitle">
         <h2 id="formTitle">아기 사자 정보 추가</h2>
+        <p class="draft-notice">작성 중인 폼 입력값은 현재 탭에서만 임시 저장됩니다.</p>
         <form id="memberForm" class="member-form" novalidate>
           <div class="field">
             <label for="nameInput">이름</label>
@@ -317,32 +319,6 @@
         </ol>
       </section>
 
-      <section class="storage-section" aria-labelledby="storageTitle">
-        <h2 id="storageTitle">웹스토리지 개념 적용</h2>
-        <div class="storage-grid">
-          <article class="storage-card">
-            <h3>localStorage 닉네임</h3>
-            <label for="nicknameInput">닉네임</label>
-            <input id="nicknameInput" type="text" placeholder="예: 아기사자" />
-            <button id="saveLocal" class="button button-primary" type="button">로컬 저장</button>
-            <p>저장된 값: <strong id="localDisplay">없음</strong></p>
-          </article>
-
-          <article class="storage-card">
-            <h3>sessionStorage 닉네임</h3>
-            <label for="sessionNicknameInput">세션 닉네임</label>
-            <input id="sessionNicknameInput" type="text" placeholder="예: 오늘의 사자" />
-            <button id="saveSession" class="button button-primary" type="button">세션 저장</button>
-            <p>저장된 값: <strong id="sessionDisplay">없음</strong></p>
-          </article>
-
-          <article class="storage-card">
-            <h3>localStorage 테마</h3>
-            <button id="themeBtn" class="button" type="button">테마 바꾸기</button>
-            <p>새로고침 후에도 선택한 테마를 다시 적용합니다.</p>
-          </article>
-        </div>
-      </section>
     </main>
   </body>
 </html>
